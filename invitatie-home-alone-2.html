@@ -57,7 +57,7 @@ ul.plan{list-style:none;text-align:left;margin:14px auto 18px;max-width:340px;fo
 
     <div class="gifbox" id="gif1">
       <img id="gifAsk" alt="Kevin din Home Alone" referrerpolicy="no-referrer"
-           src="https://media.giphy.com/media/1dLMYg36TuESIdjnZT/giphy.gif">
+           src="https://media.giphy.com/media/3oriNScTbEzEVoR1Is/giphy.gif">
       <div class="fb">🧒🎅<small>(aici ar fi trebuit să apară Kevin)</small></div>
     </div>
 
@@ -74,7 +74,7 @@ ul.plan{list-style:none;text-align:left;margin:14px auto 18px;max-width:340px;fo
     <h1>Yaaay, Roxana! 🎉<br>Știam eu că zici da!</h1>
     <div class="gifbox" id="gif2">
       <img id="gifYes" alt="Kevin mulțumit" referrerpolicy="no-referrer"
-           src="https://media.giphy.com/media/tQ39a7V5gEQKsuEgwL/giphy.gif">
+           src="https://media.giphy.com/media/xUySTUZ8A2RJBQitEc/giphy.gif">
       <div class="fb">🎄🍿<small>(aici ar fi trebuit să apară Kevin)</small></div>
     </div>
     <ul class="plan">
@@ -123,41 +123,92 @@ function boom(){
 }
 
 // ---------- GIF-uri: dacă nu se încarcă, arătăm un înlocuitor ----------
+var gifSets={};
+function gurl(id){return 'https://media.giphy.com/media/'+id+'/giphy.gif'}
+function setGif(imgId,ids){
+  var im=document.getElementById(imgId);
+  gifSets[imgId]={ids:ids,i:0};
+  im.parentNode.classList.remove('broken');
+  im.src=gurl(ids[0]);
+}
 ['gifAsk','gifYes'].forEach(function(id){
   var im=document.getElementById(id);
-  im.addEventListener('error',function(){im.parentNode.classList.add('broken')});
+  im.addEventListener('error',function(){
+    var s=gifSets[id];
+    if(s&&s.i<s.ids.length-1){s.i++;im.src=gurl(s.ids[s.i]);}
+    else im.parentNode.classList.add('broken');
+  });
 });
+// Kevin făcând cu mâna pe fereastră, cu zăpadă (rezervă: „Merry Christmas you filthy animal”)
+setGif('gifAsk',['3oriNScTbEzEVoR1Is','1dLMYg36TuESIdjnZT']);
+// Kevin alergând prin New York și strigând „Yes!” (rezerve: „Come On Yes”, Home Alone Christmas)
+setGif('gifYes',['xUySTUZ8A2RJBQitEc','zhNNxi6S9fnDnm8PP2','tQ39a7V5gEQKsuEgwL']);
 
-// ---------- muzică de Crăciun (Jingle Bells, sintetizată cu Web Audio) ----------
+// ---------- muzică de Crăciun: „Noapte liniștită” (Silent Night), sunet de cutie muzicală cu ecou ----------
 var actx=null,playing=false,musicBtn=document.getElementById('music'),loopTimer=null,userMuted=false;
-var F={C:261.63,D:293.66,E:329.63,F:349.23,G:392.0};
-var tune=[['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],
-          ['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]];
-var BEAT=.4;
-function bell(freq,t,dur){
-  [[1,.5],[2,.18],[3,.08]].forEach(function(p){
+var N={C3:130.81,D3:146.83,E3:164.81,G3:196.0,F2:87.31,A2:110.0,G2:98.0,B2:123.47,
+       C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.0,A4:440.0,B4:493.88,
+       C5:523.25,D5:587.33,E5:659.25,F5:698.46};
+// [notă, durată în timpi]; măsura = 3 timpi
+var tune=[
+ ['G4',1.5],['A4',.5],['G4',1],['E4',3],
+ ['G4',1.5],['A4',.5],['G4',1],['E4',3],
+ ['D5',2],['D5',1],['B4',3],
+ ['C5',2],['C5',1],['G4',3],
+ ['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],
+ ['G4',1.5],['A4',.5],['G4',1],['E4',3],
+ ['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],
+ ['G4',1.5],['A4',.5],['G4',1],['E4',3],
+ ['D5',2],['D5',1],['F5',1.5],['D5',.5],['B4',1],
+ ['C5',3],['E5',3],
+ ['C5',1],['G4',1],['E4',1],['G4',1.5],['F4',.5],['D4',1],
+ ['C4',4]
+];
+// acorduri arpegiate, câte unul pe măsură (23 de măsuri)
+var CH={C:['C3','E3','G3'],G:['G2','B2','D3'],F:['F2','A2','C3']};
+var chords=['C','C','C','C','G','G','C','C','F','C','C','C','F','C','C','C','G','G','C','C','C','G','C'];
+var BEAT=.8;
+var wet=null;
+function makeReverb(){
+  var len=actx.sampleRate*2.8,buf=actx.createBuffer(2,len,actx.sampleRate);
+  for(var c=0;c<2;c++){var d=buf.getChannelData(c);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+  var conv=actx.createConvolver();conv.buffer=buf;
+  var wg=actx.createGain();wg.gain.value=.45;
+  conv.connect(wg);wg.connect(actx.destination);
+  return conv;
+}
+function tone(freq,t,dur,vol){
+  var parts=[[1,1],[2,.28],[3,.1],[4.01,.05]];
+  parts.forEach(function(p){
     var o=actx.createOscillator(),g=actx.createGain();
     o.type='sine';o.frequency.value=freq*p[0];
     g.gain.setValueAtTime(0,t);
-    g.gain.linearRampToValueAtTime(p[1]*.35,t+.01);
-    g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(dur,.5)+.6);
-    o.connect(g);g.connect(actx.destination);
-    o.start(t);o.stop(t+dur+1.2);
+    g.gain.linearRampToValueAtTime(vol*p[1],t+.025);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur+1.1);
+    o.connect(g);g.connect(actx.destination);g.connect(wet);
+    o.start(t);o.stop(t+dur+1.3);
   });
 }
 function playLoop(){
   if(!playing)return;
-  var t=actx.currentTime+.1,total=0;
+  var t=actx.currentTime+.15,total=0;
   tune.forEach(function(n){
-    bell(F[n[0]],t+total*BEAT,n[1]*BEAT);
+    tone(N[n[0]],t+total*BEAT,n[1]*BEAT*.9,.2);
     total+=n[1];
   });
+  chords.forEach(function(c,m){
+    var notes=CH[c],t0=t+m*3*BEAT;
+    tone(N[notes[0]],t0,3*BEAT,.17);
+    tone(N[notes[1]],t0+BEAT,2*BEAT,.07);
+    tone(N[notes[2]],t0+2*BEAT,BEAT,.07);
+  });
   total+=2;
-  loopTimer=setTimeout(playLoop,total*BEAT*1000-100);
+  loopTimer=setTimeout(playLoop,total*BEAT*1000-150);
 }
 function startMusic(){
   try{
     if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+    if(!wet)wet=makeReverb();
     if(actx.state==='suspended')actx.resume();
     if(playing)return;
     playing=true;musicBtn.textContent='🔔 Muzică';playLoop();
@@ -216,7 +267,7 @@ function dodge(e){
   yesScale=Math.min(2.3,1+tries*.17);
   yes.style.transform='scale('+yesScale+')';
   yes.style.margin=(yesScale*8)+'px '+(yesScale*14)+'px';
-  if(tries===3){document.getElementById('gifAsk').src=gifs[0]}
+  if(tries===3){setGif('gifAsk',['3ohA2ZD9EkeK2AyfdK','3oriNScTbEzEVoR1Is'])}
 }
 no.addEventListener('mouseenter',dodge);
 no.addEventListener('touchstart',dodge,{passive:false});
