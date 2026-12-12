@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O invitație de Crăciun 🎄</title>
+<style>
+:root{--red:#c8102e;--dark:#0b1f17;--green:#165b33;--gold:#f6c453;--cream:#fff7e6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:Georgia,'Times New Roman',serif;color:var(--cream);background:radial-gradient(ellipse at top,#1d5a3a 0%,var(--dark) 70%);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.lights{position:fixed;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-around;z-index:3;pointer-events:none}
+.lights i{width:14px;height:20px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;margin-top:6px;animation:blink 1.6s infinite;box-shadow:0 0 14px currentColor;background:currentColor}
+.lights i:nth-child(4n+1){color:#ff4d5e;animation-delay:0s}
+.lights i:nth-child(4n+2){color:var(--gold);animation-delay:.4s}
+.lights i:nth-child(4n+3){color:#4dff9a;animation-delay:.8s}
+.lights i:nth-child(4n+4){color:#59b8ff;animation-delay:1.2s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+main{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:64px 20px 80px;text-align:center}
+.card{background:rgba(255,247,230,.08);border:2px solid rgba(246,196,83,.55);border-radius:24px;padding:26px 20px 30px;backdrop-filter:blur(4px);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.tag{display:inline-block;background:var(--red);color:#fff;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;padding:5px 14px;border-radius:99px;margin-bottom:14px}
+h1{font-size:clamp(1.7rem,7vw,2.4rem);line-height:1.15;color:var(--gold);text-shadow:0 2px 0 #7a0a1c;margin-bottom:10px}
+p.sub{font-size:1.05rem;line-height:1.5;margin-bottom:18px;opacity:.95}
+.gifbox{width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#0006;border:3px solid var(--cream);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;position:relative}
+.gifbox img{width:100%;height:100%;object-fit:cover;display:block}
+.gifbox .fb{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;font-size:4rem;gap:6px}
+.gifbox .fb small{font-size:.85rem;font-family:sans-serif;opacity:.8}
+.gifbox.broken .fb{display:flex}.gifbox.broken img{display:none}
+.btns{position:relative;display:flex;gap:14px;justify-content:center;align-items:center;min-height:90px;flex-wrap:wrap}
+button{font-family:inherit;border:0;border-radius:99px;cursor:pointer;font-weight:bold;transition:transform .15s,font-size .2s,padding .2s}
+#yes{background:linear-gradient(#2fbf71,#13854a);color:#fff;font-size:1.25rem;padding:14px 34px;box-shadow:0 6px 0 #0a5530,0 10px 24px #0007}
+#yes:active{transform:translateY(4px);box-shadow:0 2px 0 #0a5530}
+#no{background:linear-gradient(#e0334c,#a30c24);color:#fff;font-size:1.05rem;padding:11px 24px;box-shadow:0 5px 0 #66061a,0 8px 18px #0007;z-index:5}
+.msg{min-height:3em;margin-top:14px;font-style:italic;color:var(--gold);font-size:1.05rem}
+.hidden{display:none!important}
+.foot{margin-top:22px;font-size:.85rem;opacity:.7}
+.big{font-size:2.4rem}
+ul.plan{list-style:none;text-align:left;margin:14px auto 18px;max-width:340px;font-size:1.05rem;line-height:1.9}
+#music{position:fixed;top:44px;right:12px;z-index:10;background:rgba(0,0,0,.5);color:var(--cream);border:1.5px solid var(--gold);font-size:.9rem;padding:8px 14px;font-family:sans-serif}
+.wiggle{animation:wig .5s}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<button id="music" aria-label="Pornește sau oprește muzica">🔇 Muzică</button>
+<div class="lights" id="lights"></div>
+
+<main>
+  <!-- Ecranul 1: invitația -->
+  <section class="card" id="ask">
+    <span class="tag">🎄 Invitație specială 🎄</span>
+    <h1>Roxana, vrei să ne uităm la<br>Home Alone 2 împreună?</h1>
+    <p class="sub">Pături groase, ciocolată caldă, lumini de brad și Kevin făcând prăpăd prin New York. ❄️</p>
+
+    <div class="gifbox" id="gif1">
+      <img id="gifAsk" alt="Kevin din Home Alone" referrerpolicy="no-referrer"
+           src="https://media.giphy.com/media/1dLMYg36TuESIdjnZT/giphy.gif">
+      <div class="fb">🧒🎅<small>(aici ar fi trebuit să apară Kevin)</small></div>
+    </div>
+
+    <div class="btns" id="btns">
+      <button id="yes">Da! 💚</button>
+      <button id="no">Nu</button>
+    </div>
+    <p class="msg" id="msg"></p>
+  </section>
+
+  <!-- Ecranul 2: a zis DA -->
+  <section class="card hidden" id="done">
+    <span class="tag">🎁 S-a stabilit! 🎁</span>
+    <h1>Yaaay, Roxana! 🎉<br>Știam eu că zici da!</h1>
+    <div class="gifbox" id="gif2">
+      <img id="gifYes" alt="Kevin mulțumit" referrerpolicy="no-referrer"
+           src="https://media.giphy.com/media/tQ39a7V5gEQKsuEgwL/giphy.gif">
+      <div class="fb">🎄🍿<small>(aici ar fi trebuit să apară Kevin)</small></div>
+    </div>
+    <ul class="plan">
+      <li>🍿 Eu aduc popcornul</li>
+      <li>☕ Eu fac ciocolata caldă</li>
+      <li>🛋️ Tu aduci cel mai bun zâmbet</li>
+      <li>🍕 Și o pizza, ca Kevin</li>
+    </ul>
+    <p class="sub">Dă-mi un semn când ești liberă, Roxana, și facem o seară de neuitat. Te iubesc! ❤️</p>
+    <p class="foot">Crăciun fericit! 🎅</p>
+  </section>
+</main>
+
+<script>
+// ---------- beculețe ----------
+(function(){
+  var l=document.getElementById('lights');
+  var n=Math.max(10,Math.floor(innerWidth/42));
+  for(var i=0;i<n;i++)l.appendChild(document.createElement('i'));
+})();
+
+// ---------- ninsoare + confetti ----------
+var cv=document.getElementById('snow'),cx=cv.getContext('2d'),W,H,flakes=[],confetti=[];
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+size();addEventListener('resize',size);
+for(var i=0;i<90;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*3+1,v:Math.random()*1+.4,s:Math.random()*Math.PI*2});
+function tick(){
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle='rgba(255,255,255,.85)';
+  flakes.forEach(function(f){
+    f.y+=f.v;f.s+=.01;f.x+=Math.sin(f.s)*.5;
+    if(f.y>H){f.y=-5;f.x=Math.random()*W}
+    cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill();
+  });
+  confetti.forEach(function(c){
+    c.y+=c.vy;c.x+=c.vx;c.vy+=.05;c.rot+=c.vr;
+    cx.save();cx.translate(c.x,c.y);cx.rotate(c.rot);cx.fillStyle=c.col;cx.fillRect(-4,-2,8,4);cx.restore();
+  });
+  confetti=confetti.filter(function(c){return c.y<H+20});
+  requestAnimationFrame(tick);
+}
+tick();
+function boom(){
+  var cols=['#ff4d5e','#f6c453','#4dff9a','#59b8ff','#fff'];
+  for(var i=0;i<180;i++)confetti.push({x:W/2,y:H/3,vx:(Math.random()-.5)*9,vy:-Math.random()*8-2,rot:0,vr:(Math.random()-.5)*.4,col:cols[i%cols.length]});
+}
+
+// ---------- GIF-uri: dacă nu se încarcă, arătăm un înlocuitor ----------
+['gifAsk','gifYes'].forEach(function(id){
+  var im=document.getElementById(id);
+  im.addEventListener('error',function(){im.parentNode.classList.add('broken')});
+});
+
+// ---------- muzică de Crăciun (Jingle Bells, sintetizată cu Web Audio) ----------
+var actx=null,playing=false,musicBtn=document.getElementById('music'),loopTimer=null,userMuted=false;
+var F={C:261.63,D:293.66,E:329.63,F:349.23,G:392.0};
+var tune=[['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],
+          ['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]];
+var BEAT=.4;
+function bell(freq,t,dur){
+  [[1,.5],[2,.18],[3,.08]].forEach(function(p){
+    var o=actx.createOscillator(),g=actx.createGain();
+    o.type='sine';o.frequency.value=freq*p[0];
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(p[1]*.35,t+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(dur,.5)+.6);
+    o.connect(g);g.connect(actx.destination);
+    o.start(t);o.stop(t+dur+1.2);
+  });
+}
+function playLoop(){
+  if(!playing)return;
+  var t=actx.currentTime+.1,total=0;
+  tune.forEach(function(n){
+    bell(F[n[0]],t+total*BEAT,n[1]*BEAT);
+    total+=n[1];
+  });
+  total+=2;
+  loopTimer=setTimeout(playLoop,total*BEAT*1000-100);
+}
+function startMusic(){
+  try{
+    if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    if(playing)return;
+    playing=true;musicBtn.textContent='🔔 Muzică';playLoop();
+  }catch(e){}
+}
+function stopMusic(){
+  playing=false;clearTimeout(loopTimer);
+  if(actx)actx.suspend();
+  musicBtn.textContent='🔇 Muzică';
+}
+musicBtn.addEventListener('click',function(e){
+  e.stopPropagation();
+  if(playing){userMuted=true;stopMusic()}else{userMuted=false;startMusic()}
+});
+// browserele cer o atingere înainte de sunet: pornește la prima interacțiune
+['pointerdown','touchend','click','keydown'].forEach(function(ev){
+  document.addEventListener(ev,function first(e){
+    if(e.target===musicBtn||userMuted)return;
+    startMusic();
+    if(playing)['pointerdown','touchend','click','keydown'].forEach(function(x){document.removeEventListener(x,first,true)});
+  },true);
+});
+
+// ---------- logica Da / Nu ----------
+var yes=document.getElementById('yes'),no=document.getElementById('no'),msg=document.getElementById('msg'),btns=document.getElementById('btns');
+var tries=0,yesScale=1;
+var lines=[
+  'Ești sigură? 🥺',
+  'Hmm, mai gândește-te... 🎄',
+  'Kevin e tare supărat acum 😢',
+  'Fac și popcorn, promit! 🍿',
+  'Butonul „Nu” are o problemă tehnică 😏',
+  'Nu se poate, e Crăciun! 🎅',
+  'Hai că știi că vrei 💚',
+  'Ultima șansă... apasă DA! 😘'
+];
+var gifs=[
+  'https://media.giphy.com/media/3ohA2ZD9EkeK2AyfdK/giphy.gif', // "I'm sorry"
+  'https://media.giphy.com/media/1dLMYg36TuESIdjnZT/giphy.gif'
+];
+
+function dodge(e){
+  if(e){e.preventDefault&&e.preventDefault();}
+  tries++;
+  msg.textContent=lines[Math.min(tries-1,lines.length-1)];
+  msg.classList.remove('wiggle');void msg.offsetWidth;msg.classList.add('wiggle');
+  // butonul Nu sare în altă parte a ecranului
+  no.style.position='fixed';
+  var bw=no.offsetWidth,bh=no.offsetHeight,pad=16;
+  var x=pad+Math.random()*(innerWidth-bw-pad*2);
+  var y=50+Math.random()*(innerHeight-bh-pad-50);
+  no.style.left=x+'px';no.style.top=y+'px';
+  // Nu se micșorează, Da crește
+  var ns=Math.max(.55,1-tries*.07);
+  no.style.transform='scale('+ns+')';
+  yesScale=Math.min(2.3,1+tries*.17);
+  yes.style.transform='scale('+yesScale+')';
+  yes.style.margin=(yesScale*8)+'px '+(yesScale*14)+'px';
+  if(tries===3){document.getElementById('gifAsk').src=gifs[0]}
+}
+no.addEventListener('mouseenter',dodge);
+no.addEventListener('touchstart',dodge,{passive:false});
+no.addEventListener('click',dodge);
+
+yes.addEventListener('click',function(){
+  document.getElementById('ask').classList.add('hidden');
+  document.getElementById('done').classList.remove('hidden');
+  scrollTo(0,0);boom();setTimeout(boom,700);setTimeout(boom,1400);
+});
+</script>
+</body>
+</html>
